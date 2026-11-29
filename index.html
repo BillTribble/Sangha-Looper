@@ -43,9 +43,65 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&family=Inter:wght@300;400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/components.css">
-    <script data-goatcounter="https://billtribble.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+    <link rel="stylesheet" href="css/base.css?v=20261129">
+    <link rel="stylesheet" href="css/components.css?v=20261129">
+    <script>
+    (function () {
+        try {
+            var u = new URL(window.location.href);
+            var ownerParam = u.searchParams.get("owner");
+            var explicitOwner = null;
+            if (ownerParam === "1") {
+                localStorage.setItem("bt_ignore_analytics", "1");
+                localStorage.setItem("skipgc", "t");
+                explicitOwner = true;
+                u.searchParams.delete("owner");
+                history.replaceState(null, "", u.pathname + u.search + u.hash);
+            } else if (ownerParam === "0") {
+                localStorage.setItem("bt_ignore_analytics", "0");
+                localStorage.removeItem("skipgc");
+                explicitOwner = false;
+                u.searchParams.delete("owner");
+                history.replaceState(null, "", u.pathname + u.search + u.hash);
+            }
+            if (localStorage.getItem("bt_ignore_analytics") === "1" || localStorage.getItem("skipgc") === "t") {
+                if (localStorage.getItem("bt_ignore_analytics") === "1" && localStorage.getItem("skipgc") !== "t") {
+                    localStorage.setItem("skipgc", "t");
+                }
+                window.goatcounter = { no_onload: true, no_events: true, count: function () {} };
+                window.__BT_SKIP_GC__ = true;
+            }
+            if (explicitOwner !== null) {
+                var seed = localStorage.getItem("btmm.visitor_seed") || "";
+                if (!seed || seed.length < 16) {
+                    var arr = new Uint8Array(16);
+                    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+                    seed = Array.from(arr).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+                    localStorage.setItem("btmm.visitor_seed", seed);
+                }
+                var apiOverride = u.searchParams.get("events_api");
+                var apiBase = (apiOverride && /^https?:\/\//i.test(apiOverride))
+                    ? apiOverride.trim().replace(/\/+$/, "")
+                    : "https://music-map-events.billtribble.workers.dev";
+                fetch(apiBase + "/api/enroll-owner-session", {
+                    method: "POST",
+                    mode: "cors",
+                    credentials: "omit",
+                    keepalive: true,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ session_id: seed, is_owner: explicitOwner })
+                }).catch(function () {});
+            }
+        } catch (_) {}
+        if (!window.__BT_SKIP_GC__) {
+            var gc = document.createElement("script");
+            gc.setAttribute("data-goatcounter", "https://billtribble.goatcounter.com/count");
+            gc.async = true;
+            gc.src = "https://gc.zgo.at/count.js";
+            document.head.appendChild(gc);
+        }
+    })();
+    </script>
 </head>
 <body>
 
@@ -62,7 +118,8 @@
                 <span class="nav-brand-text">Sangha</span>
             </a>
             <div class="nav-links">
-                <a href="#feedback" class="nav-link nav-link--cta">Feedback</a>
+                <a href="#feedback" class="nav-link">Feedback</a>
+                <a href="#early-access" class="nav-link nav-link--cta">Early access</a>
             </div>
         </nav>
 
@@ -77,9 +134,9 @@
                     A multiplayer looper for musicians. Built for live&nbsp;performance.
                 </p>
                 <div class="hero-actions">
-                    <a href="#downloads" class="btn btn-primary">
-                        <span class="btn-icon material-symbols-outlined">download</span>
-                        Download for&nbsp;macOS
+                    <a href="#early-access" class="btn btn-primary" id="hero-early-access-cta">
+                        <span class="btn-icon material-symbols-outlined" aria-hidden="true">mail</span>
+                        Get early&nbsp;access
                     </a>
                 </div>
             </div>
@@ -154,67 +211,70 @@
             </div>
         </section>
 
-        <!-- Downloads -->
-        <section class="downloads" id="downloads">
-            <div class="section-header">
-                <p class="section-label"><span class="material-symbols-outlined section-label-icon">download</span>Downloads</p>
-                <h2 class="section-title">Get&nbsp;Sangha</h2>
-            </div>
+        <!-- Early Access -->
+        <section class="early-access" id="early-access" aria-labelledby="early-access-heading">
+            <span id="downloads" class="scroll-alias" aria-hidden="true"></span>
+            <span id="download" class="scroll-alias" aria-hidden="true"></span>
 
-            <div id="release-status" style="text-align: center; margin-bottom: 24px;">
-                <span class="status-badge status-badge--soon">
-                    <span class="status-dot status-dot--amber"></span>
-                    Checking for&nbsp;releases…
-                </span>
-            </div>
+            <div class="waitlist-card reveal">
+                <div id="waitlist-step-email" class="waitlist-step">
+                    <h2 class="waitlist-title" id="early-access-heading">Get early&nbsp;access</h2>
+                    <p class="waitlist-desc">
+                        Signed builds for standalone and VST3 are in progress. Leave your email and I'll send a direct link as soon as the first signed release is&nbsp;ready.
+                    </p>
 
-            <div class="info-panel">
-                <h3><span class="material-symbols-outlined info-panel-icon">warning</span>Note for macOS&nbsp;users</h3>
-                <p>Because Sangha is an experimental developer app, it is currently "unsigned." This means your Mac's built-in security will block the app from&nbsp;opening.</p>
-                <p>Use this quick Terminal trick to get things&nbsp;working:</p>
-                <ol>
-                    <li>Open the <strong>Terminal</strong> app on your Mac (you can find it using Spotlight&nbsp;search).</li>
-                    <li>Type the following command, making sure to leave a single space at the&nbsp;end:<br>
-                        <code>xattr -d com.apple.quarantine </code>
-                    </li>
-                    <li><strong>Drag and drop</strong> the downloaded Sangha app or <code>.vst3</code> file directly into the Terminal window. This will automatically fill in the correct file path for&nbsp;you.</li>
-                    <li>Press&nbsp;<strong>Enter</strong>.</li>
-                </ol>
-                <p>You can now open the app or&nbsp;plugin!</p>
-            </div>
+                    <form id="waitlist-form" class="waitlist-form" novalidate>
+                        <div class="waitlist-hp" aria-hidden="true">
+                            <label for="waitlist-website">Website</label>
+                            <input type="text" id="waitlist-website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
 
-            <div class="download-cards">
-                <div class="download-card">
-                    <div class="download-icon"><span class="material-symbols-outlined" style="font-size: 2.5rem;">desktop_mac</span></div>
-                    <h3 class="download-title">macOS&nbsp;standalone</h3>
-                    <p class="download-desc">Native macOS&nbsp;application</p>
-                    <a href="#" id="download-standalone" class="btn btn-primary download-btn download-btn--disabled">
-                        <span class="btn-icon material-symbols-outlined">download</span>
-                        Download&nbsp;.app
-                    </a>
-                    <p class="download-version" id="standalone-version">No releases&nbsp;yet</p>
+                        <div class="waitlist-field-row">
+                            <label for="waitlist-email" class="sr-only">Email address</label>
+                            <input
+                                type="email"
+                                id="waitlist-email"
+                                name="email"
+                                class="waitlist-input"
+                                placeholder="you@domain.com"
+                                autocomplete="email"
+                                inputmode="email"
+                                spellcheck="false"
+                                required>
+                            <button type="submit" id="waitlist-submit" class="btn btn-primary waitlist-submit">
+                                <span id="waitlist-submit-label">Notify me</span>
+                                <span class="btn-icon material-symbols-outlined" id="waitlist-submit-icon" aria-hidden="true">arrow_forward</span>
+                            </button>
+                        </div>
+
+                        <p id="waitlist-feedback" class="waitlist-note" role="status" aria-live="polite">
+                            One email when signed builds ship. Unsubscribe&nbsp;anytime.
+                        </p>
+                    </form>
                 </div>
-                <div class="download-card">
-                    <div class="download-icon"><span class="material-symbols-outlined" style="font-size: 2.5rem;">graphic_eq</span></div>
-                    <h3 class="download-title">macOS&nbsp;VST3</h3>
-                    <p class="download-desc">Use inside your&nbsp;DAW</p>
-                    <a href="#" id="download-vst3" class="btn btn-primary download-btn download-btn--disabled">
-                        <span class="btn-icon material-symbols-outlined">download</span>
-                        Download&nbsp;.vst3
-                    </a>
-                    <p class="download-version" id="vst3-version">No releases&nbsp;yet</p>
+
+                <div id="waitlist-step-confirm" class="waitlist-confirm" hidden aria-live="polite">
+                    <div class="waitlist-confirm-head">
+                        <span class="material-symbols-outlined waitlist-confirm-icon" aria-hidden="true">check_circle</span>
+                        <h2 class="waitlist-title">You're on the early-access&nbsp;list</h2>
+                    </div>
+                    <p class="waitlist-desc">
+                        I'll email <strong id="waitlist-confirmed-email" class="waitlist-email-echo"></strong> when signed builds are ready to&nbsp;play.
+                    </p>
+
+                    <div class="waitlist-setup-block">
+                        <div class="waitlist-setup-header">
+                            <span class="waitlist-setup-prompt">Optional — what setup do you play&nbsp;on?</span>
+                            <span id="waitlist-platform-status" class="waitlist-saved" hidden>Saved ✓</span>
+                        </div>
+                        <div class="waitlist-setup-options" role="group" aria-label="Preferred music setup">
+                            <button type="button" class="waitlist-setup-btn" data-platform="macos" aria-pressed="false">macOS</button>
+                            <button type="button" class="waitlist-setup-btn" data-platform="windows" aria-pressed="false">Windows</button>
+                            <button type="button" class="waitlist-setup-btn" data-platform="ios" aria-pressed="false">iOS / iPad</button>
+                            <button type="button" class="waitlist-setup-btn" data-platform="ableton" aria-pressed="false">Ableton / DAW</button>
+                        </div>
+                    </div>
                 </div>
-            </div>
-
-            <div class="platform-info">
-                <span class="platform-tag"><span class="material-symbols-outlined platform-icon">laptop_mac</span>macOS&nbsp;13+</span>
-                <span class="platform-tag"><span class="material-symbols-outlined platform-icon">memory</span>Apple Silicon &amp;&nbsp;Intel</span>
-            </div>
-
-            <div class="changelog-container reveal">
-                <a href="https://github.com/BillTribble/Sangha-Looper/releases" target="_blank" rel="noopener" class="changelog-link">
-                    View Changelog &rarr;
-                </a>
             </div>
         </section>
 
@@ -251,13 +311,12 @@
             <p class="footer-text">© 2026 Actual Vibes Ltd. All rights&nbsp;reserved.</p>
             <div class="footer-links">
                 <a href="https://github.com/BillTribble/Sangha-Looper" class="footer-link" target="_blank" rel="noopener">GitHub</a>
-                <a href="https://github.com/BillTribble/Sangha-Looper/releases" class="footer-link" target="_blank" rel="noopener">Releases</a>
                 <a href="https://github.com/BillTribble/Sangha-Looper/issues" class="footer-link" target="_blank" rel="noopener">Issues</a>
             </div>
         </footer>
 
     </div>
 
-    <script src="js/main.js"></script>
+    <script src="js/main.js?v=20261129"></script>
 </body>
 </html>

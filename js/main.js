@@ -1,94 +1,248 @@
-/**
- * Fetches the latest release from the GitHub Releases API
- * and populates the download buttons with real links.
- */
-const REPO = 'BillTribble/Sangha-Looper';
-const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
+const DEFAULT_EVENTS_API = 'https://music-map-events.billtribble.workers.dev';
+const VISITOR_SEED_KEY = 'btmm.visitor_seed';
+const IGNORE_ANALYTICS_KEY = 'bt_ignore_analytics';
+const EMAIL_CHECK_RE = /^[^\s@<>,"';:\\]+@[^\s@<>,"';:\\]+\.[a-zA-Z]{2,}$/;
 
-async function fetchLatestRelease() {
-    const statusEl = document.getElementById('release-status');
-    const standaloneBtn = document.getElementById('download-standalone');
-    const vst3Btn = document.getElementById('download-vst3');
-    const standaloneVersion = document.getElementById('standalone-version');
-    const vst3Version = document.getElementById('vst3-version');
+function getEventsApiBase() {
+    if (typeof window !== 'undefined') {
+        if (typeof window.BTMM_EVENTS_API_URL === 'string' && window.BTMM_EVENTS_API_URL.trim()) {
+            return window.BTMM_EVENTS_API_URL.trim().replace(/\/+$/, '');
+        }
+        try {
+            const u = new URL(window.location.href);
+            const qp = u.searchParams.get('events_api');
+            if (qp && /^https?:\/\//i.test(qp)) {
+                return qp.trim().replace(/\/+$/, '');
+            }
+        } catch (_) {}
+    }
+    return DEFAULT_EVENTS_API;
+}
 
+function getOrCreateVisitorSeed() {
     try {
-        const res = await fetch(API_URL);
-
-        if (res.status === 404) {
-            statusEl.innerHTML = `
-                <span class="status-badge status-badge--soon">
-                    <span class="status-dot status-dot--amber"></span>
-                    First release coming&nbsp;soon
-                </span>`;
-            return;
+        const existing = localStorage.getItem(VISITOR_SEED_KEY);
+        if (existing && existing.length >= 16) return existing;
+        const arr = new Uint8Array(16);
+        if (window.crypto && window.crypto.getRandomValues) {
+            window.crypto.getRandomValues(arr);
+        } else {
+            for (let i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
         }
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const release = await res.json();
-        const assets = release.assets || [];
-        const version = release.tag_name || release.name;
-        const publishedAt = new Date(release.published_at).toLocaleDateString('en-GB', {
-            day: 'numeric', month: 'short', year: 'numeric'
-        });
-
-        // Find standalone (.app or .zip containing .app)
-        const standaloneAsset = assets.find(a =>
-            /standalone/i.test(a.name) || /\.app/i.test(a.name)
-        );
-
-        // Find VST3
-        const vst3Asset = assets.find(a =>
-            /\.vst3/i.test(a.name) || /vst3/i.test(a.name)
-        );
-
-        if (standaloneAsset) {
-            standaloneBtn.href = standaloneAsset.browser_download_url;
-            standaloneBtn.classList.remove('download-btn--disabled');
-            standaloneVersion.textContent = `${version} · ${publishedAt}`;
-        }
-
-        if (vst3Asset) {
-            vst3Btn.href = vst3Asset.browser_download_url;
-            vst3Btn.classList.remove('download-btn--disabled');
-            vst3Version.textContent = `${version} · ${publishedAt}`;
-        }
-
-        const hasAny = standaloneAsset || vst3Asset;
-        statusEl.innerHTML = hasAny
-            ? `<span class="status-badge status-badge--available">
-                   <span class="status-dot status-dot--green"></span>
-                   ${version}&nbsp;available
-               </span>`
-            : `<span class="status-badge status-badge--soon">
-                   <span class="status-dot status-dot--amber"></span>
-                   ${version} — no downloadable assets&nbsp;yet
-               </span>`;
-
-    } catch (err) {
-        console.warn('Could not fetch release info:', err);
-        statusEl.innerHTML = `
-            <span class="status-badge status-badge--soon">
-                <span class="status-dot status-dot--amber"></span>
-                First release coming&nbsp;soon
-            </span>`;
+        const seed = Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem(VISITOR_SEED_KEY, seed);
+        return seed;
+    } catch (_) {
+        return '';
     }
 }
 
-// Smooth scroll for nav links
+function isOwnerDevice() {
+    try {
+        return localStorage.getItem(IGNORE_ANALYTICS_KEY) === '1';
+    } catch (_) {
+        return false;
+    }
+}
+
+(function syncExplicitOwnerParamRemote() {
+    try {
+        const qp = new URLSearchParams(window.location.search).get('owner');
+        if (qp !== '1' && qp !== '0') return;
+        const seed = getOrCreateVisitorSeed();
+        if (!seed || seed.length < 16) return;
+        fetch(getEventsApiBase() + '/api/enroll-owner-session', {
+            method: 'POST',
+            mode: 'cors',
+            credentials: 'omit',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_id: seed, is_owner: qp === '1' })
+        }).catch(() => {});
+    } catch (_) {}
+})();
+
+function resolveScrollTarget(href) {
+    if (!href || !href.startsWith('#') || href === '#') return null;
+    if (href === '#downloads' || href === '#download' || href === '#early-access') {
+        return document.getElementById('early-access');
+    }
+    try {
+        return document.querySelector(href);
+    } catch (_) {
+        return null;
+    }
+}
+
+// Smooth scroll for nav & hero links (including #downloads / #download aliases)
 document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', e => {
-        const target = document.querySelector(link.getAttribute('href'));
+        const href = link.getAttribute('href');
+        const target = resolveScrollTarget(href);
         if (target) {
             e.preventDefault();
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (target.id === 'early-access') {
+                const emailInput = document.getElementById('waitlist-email');
+                const stepEmail = document.getElementById('waitlist-step-email');
+                if (emailInput && stepEmail && !stepEmail.hidden) {
+                    setTimeout(() => {
+                        emailInput.focus({ preventScroll: true });
+                    }, 350);
+                }
+            }
         }
     });
 });
 
-// Fetch releases on load
-fetchLatestRelease();
+if (window.location.hash === '#downloads' || window.location.hash === '#download') {
+    const earlyEl = document.getElementById('early-access');
+    if (earlyEl) {
+        requestAnimationFrame(() => {
+            earlyEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+        });
+    }
+}
+
+// 2-Step Progressive Early Access Waitlist
+(function initWaitlistForm() {
+    const form = document.getElementById('waitlist-form');
+    const emailInput = document.getElementById('waitlist-email');
+    const hpInput = document.getElementById('waitlist-website');
+    const submitBtn = document.getElementById('waitlist-submit');
+    const submitLabel = document.getElementById('waitlist-submit-label');
+    const feedbackEl = document.getElementById('waitlist-feedback');
+    const stepEmail = document.getElementById('waitlist-step-email');
+    const stepConfirm = document.getElementById('waitlist-step-confirm');
+    const confirmedEmailEl = document.getElementById('waitlist-confirmed-email');
+    const platformStatusEl = document.getElementById('waitlist-platform-status');
+    const setupButtons = document.querySelectorAll('.waitlist-setup-btn');
+
+    if (!form || !emailInput || !submitBtn) return;
+
+    let activeEmail = '';
+    let activeSignupToken = '';
+    let submitting = false;
+
+    function setError(msg) {
+        emailInput.classList.add('is-invalid');
+        if (feedbackEl) {
+            feedbackEl.textContent = msg;
+            feedbackEl.classList.add('is-error');
+        }
+    }
+
+    function clearError() {
+        emailInput.classList.remove('is-invalid');
+        if (feedbackEl) {
+            feedbackEl.textContent = 'One email when signed builds ship. Unsubscribe anytime.';
+            feedbackEl.classList.remove('is-error');
+        }
+    }
+
+    emailInput.addEventListener('input', () => {
+        if (emailInput.classList.contains('is-invalid')) {
+            clearError();
+        }
+    });
+
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (submitting) return;
+
+        const rawEmail = emailInput.value.trim();
+        const domain = (rawEmail.split('@')[1] || '');
+        if (
+            !rawEmail ||
+            rawEmail.length > 254 ||
+            !EMAIL_CHECK_RE.test(rawEmail) ||
+            domain.includes('..') ||
+            domain.startsWith('.') ||
+            domain.endsWith('.')
+        ) {
+            setError('Please enter a valid email address.');
+            emailInput.focus();
+            return;
+        }
+
+        clearError();
+        submitting = true;
+        submitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = 'Saving…';
+
+        try {
+            const resp = await fetch(`${getEventsApiBase()}/api/sangha-interest`, {
+                method: 'POST',
+                mode: 'cors',
+                credentials: 'omit',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: rawEmail,
+                    website: hpInput ? hpInput.value : '',
+                    source: 'sangha-looper',
+                    session_id: getOrCreateVisitorSeed(),
+                    is_owner: isOwnerDevice()
+                })
+            });
+
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || !data.ok) {
+                throw new Error(data.error || 'Could not save right now. Please try again in a moment.');
+            }
+
+            activeEmail = rawEmail;
+            activeSignupToken = data.signup_token || '';
+            if (confirmedEmailEl) confirmedEmailEl.textContent = rawEmail;
+            if (stepEmail) stepEmail.hidden = true;
+            if (stepConfirm) stepConfirm.hidden = false;
+        } catch (err) {
+            setError((err && err.message) || 'Could not save right now. Please try again in a moment.');
+        } finally {
+            submitting = false;
+            submitBtn.disabled = false;
+            if (submitLabel) submitLabel.textContent = 'Notify me';
+        }
+    });
+
+    setupButtons.forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const platform = btn.getAttribute('data-platform');
+            if (!platform || !activeEmail || !activeSignupToken) return;
+
+            setupButtons.forEach(other => {
+                const match = other === btn;
+                other.classList.toggle('is-selected', match);
+                other.setAttribute('aria-pressed', match ? 'true' : 'false');
+            });
+
+            if (platformStatusEl) {
+                platformStatusEl.hidden = false;
+                platformStatusEl.textContent = 'Saving…';
+            }
+
+            try {
+                const resp = await fetch(`${getEventsApiBase()}/api/sangha-interest`, {
+                    method: 'POST',
+                    mode: 'cors',
+                    credentials: 'omit',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: activeEmail,
+                        signup_token: activeSignupToken,
+                        platform
+                    })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (resp.ok && data.ok && platformStatusEl) {
+                    platformStatusEl.textContent = 'Saved ✓';
+                } else if (platformStatusEl) {
+                    platformStatusEl.hidden = true;
+                }
+            } catch (_) {
+                if (platformStatusEl) platformStatusEl.hidden = true;
+            }
+        });
+    });
+})();
 
 const THEMES = [
     {
@@ -182,8 +336,8 @@ document.querySelectorAll('.reveal').forEach(el => {
     revealObserver.observe(el);
 });
 
-// Add reveal class to other sections for swish effect
-document.querySelectorAll('.info-panel, .download-card, .feedback-card').forEach(el => {
+// Add reveal class to feedback card for swish effect
+document.querySelectorAll('.feedback-card').forEach(el => {
     el.classList.add('reveal');
     revealObserver.observe(el);
 });

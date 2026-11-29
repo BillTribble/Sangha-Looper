@@ -24,7 +24,7 @@
     color: var(--active-accent);
 }
 
-h1, h2, h3, h4, h5, h6, .nav-brand-text, .btn, .feature-title, .feature-card-title, .section-title, .download-title, .feedback-title {
+h1, h2, h3, h4, h5, h6, .nav-brand-text, .btn, .feature-title, .feature-card-title, .waitlist-title, .feedback-title {
     font-family: 'Google Sans Flex', 'Google Sans', sans-serif;
 }
 
