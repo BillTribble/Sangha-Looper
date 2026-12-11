@@ -1,6 +1,7 @@
 const DEFAULT_EVENTS_API = 'https://music-map-events.billtribble.workers.dev';
 const VISITOR_SEED_KEY = 'btmm.visitor_seed';
 const IGNORE_ANALYTICS_KEY = 'bt_ignore_analytics';
+const SKIPGC_KEY = 'skipgc';
 const EMAIL_CHECK_RE = /^[^\s@<>,"';:\\]+@[^\s@<>,"';:\\]+\.[a-zA-Z]{2,}$/;
 
 function getEventsApiBase() {
@@ -11,8 +12,13 @@ function getEventsApiBase() {
         try {
             const u = new URL(window.location.href);
             const qp = u.searchParams.get('events_api');
-            if (qp && /^https?:\/\//i.test(qp)) {
-                return qp.trim().replace(/\/+$/, '');
+            if (qp) {
+                const parsed = new URL(qp.trim());
+                const isLoopback =
+                    (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+                    (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost');
+                const isProdWorker = parsed.origin === DEFAULT_EVENTS_API;
+                if (isLoopback || isProdWorker) return parsed.origin;
             }
         } catch (_) {}
     }
@@ -39,10 +45,53 @@ function getOrCreateVisitorSeed() {
 
 function isOwnerDevice() {
     try {
-        return localStorage.getItem(IGNORE_ANALYTICS_KEY) === '1';
-    } catch (_) {
-        return false;
-    }
+        if (localStorage.getItem(IGNORE_ANALYTICS_KEY) === '1' || localStorage.getItem(SKIPGC_KEY) === 't') {
+            return true;
+        }
+    } catch (_) {}
+    return Boolean(typeof window !== 'undefined' && window.__BT_SKIP_GC__ === true);
+}
+
+function isBotClient() {
+    if (typeof window !== 'undefined' && window.__BT_ALLOW_TEST_CLICKS__ === true) return false;
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return true;
+    const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    return /HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium|Googlebot|bingbot|Baiduspider|YandexBot|DuckDuckBot|Slurp|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Bytespider|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|Applebot|ia_archiver/i.test(ua);
+}
+
+function trackWaitlistClick(buttonId) {
+    try {
+        if (isBotClient()) return;
+        const payload = {
+            product: 'sangha',
+            button_id: buttonId || 'early-access-cta',
+            session_id: getOrCreateVisitorSeed(),
+            is_owner: isOwnerDevice()
+        };
+        if (typeof window !== 'undefined' && window.__BT_ALLOW_TEST_CLICKS__ === true) {
+            payload.allow_test_bot = true;
+        }
+        const endpoint = `${getEventsApiBase()}/api/waitlist-click`;
+        const bodyStr = JSON.stringify(payload);
+        let sent = false;
+        if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+            try {
+                sent = navigator.sendBeacon(endpoint, bodyStr);
+            } catch (_) {
+                sent = false;
+            }
+        }
+        if (!sent && typeof fetch === 'function') {
+            fetch(endpoint, {
+                method: 'POST',
+                mode: 'cors',
+                credentials: 'omit',
+                keepalive: true,
+                headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                body: bodyStr
+            }).catch(() => {});
+        }
+    } catch (_) {}
 }
 
 (function syncExplicitOwnerParamRemote() {
@@ -82,6 +131,9 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
             e.preventDefault();
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
             if (target.id === 'early-access') {
+                trackWaitlistClick(
+                    link.id || (link.classList.contains('nav-link--cta') ? 'nav-early-access-cta' : 'early-access-cta')
+                );
                 const emailInput = document.getElementById('waitlist-email');
                 const stepEmail = document.getElementById('waitlist-step-email');
                 if (emailInput && stepEmail && !stepEmail.hidden) {
