@@ -165,7 +165,9 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
     const feedbackEl = document.getElementById('waitlist-feedback');
     const stepEmail = document.getElementById('waitlist-step-email');
     const stepConfirm = document.getElementById('waitlist-step-confirm');
+    const confirmDescEl = document.getElementById('waitlist-confirm-desc');
     const confirmedEmailEl = document.getElementById('waitlist-confirmed-email');
+    const downloadLinkEl = document.getElementById('waitlist-download-link');
     const platformStatusEl = document.getElementById('waitlist-platform-status');
     const setupButtons = document.querySelectorAll('.waitlist-setup-btn');
 
@@ -186,7 +188,7 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
     function clearError() {
         emailInput.classList.remove('is-invalid');
         if (feedbackEl) {
-            feedbackEl.textContent = 'One email when signed builds ship. Unsubscribe anytime.';
+            feedbackEl.textContent = 'Direct link to the latest build. Occasional updates only — unsubscribe anytime.';
             feedbackEl.classList.remove('is-error');
         }
     }
@@ -243,7 +245,16 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
 
             activeEmail = rawEmail;
             activeSignupToken = data.signup_token || '';
-            if (confirmedEmailEl) confirmedEmailEl.textContent = rawEmail;
+            if (downloadLinkEl && data.download_url) {
+                downloadLinkEl.href = data.download_url;
+            }
+            if (confirmDescEl && data.welcome_email_sent) {
+                confirmDescEl.innerHTML = `We've emailed the download link to <strong class="waitlist-email-echo"></strong> — or grab the latest macOS build right below:`;
+                const strong = confirmDescEl.querySelector('strong');
+                if (strong) strong.textContent = rawEmail;
+            } else if (confirmedEmailEl) {
+                confirmedEmailEl.textContent = rawEmail;
+            }
             if (stepEmail) stepEmail.hidden = true;
             if (stepConfirm) stepConfirm.hidden = false;
         } catch (err) {
@@ -251,7 +262,7 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
         } finally {
             submitting = false;
             submitBtn.disabled = false;
-            if (submitLabel) submitLabel.textContent = 'Notify me';
+            if (submitLabel) submitLabel.textContent = 'Get a copy';
         }
     });
 

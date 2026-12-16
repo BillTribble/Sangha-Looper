@@ -120,7 +120,7 @@
             </a>
             <div class="nav-links">
                 <a href="#feedback" class="nav-link">Feedback</a>
-                <a href="#early-access" class="nav-link nav-link--cta" id="nav-early-access-cta">Early access</a>
+                <a href="#early-access" class="nav-link nav-link--cta" id="nav-early-access-cta">Get a&nbsp;copy</a>
             </div>
         </nav>
 
@@ -136,8 +136,8 @@
                 </p>
                 <div class="hero-actions">
                     <a href="#early-access" class="btn btn-primary" id="hero-early-access-cta">
-                        <span class="btn-icon material-symbols-outlined" aria-hidden="true">mail</span>
-                        Get early&nbsp;access
+                        <span class="btn-icon material-symbols-outlined" aria-hidden="true">download</span>
+                        Get a&nbsp;copy
                     </a>
                 </div>
             </div>
@@ -219,9 +219,9 @@
 
             <div class="waitlist-card reveal">
                 <div id="waitlist-step-email" class="waitlist-step">
-                    <h2 class="waitlist-title" id="early-access-heading">Get early&nbsp;access</h2>
+                    <h2 class="waitlist-title" id="early-access-heading">Get a&nbsp;copy</h2>
                     <p class="waitlist-desc">
-                        Signed builds for standalone and VST3 are in progress. Leave your email and I'll send a direct link as soon as the first signed release is&nbsp;ready.
+                        Signed macOS builds (Apple Silicon, Standalone &amp; VST3) are ready to play. Leave your email to get a direct link to the latest release and stay posted on&nbsp;updates.
                     </p>
 
                     <form id="waitlist-form" class="waitlist-form" novalidate>
@@ -243,13 +243,13 @@
                                 spellcheck="false"
                                 required>
                             <button type="submit" id="waitlist-submit" class="btn btn-primary waitlist-submit">
-                                <span id="waitlist-submit-label">Notify me</span>
+                                <span id="waitlist-submit-label">Get a copy</span>
                                 <span class="btn-icon material-symbols-outlined" id="waitlist-submit-icon" aria-hidden="true">arrow_forward</span>
                             </button>
                         </div>
 
                         <p id="waitlist-feedback" class="waitlist-note" role="status" aria-live="polite">
-                            One email when signed builds ship. Unsubscribe&nbsp;anytime.
+                            Direct link to the latest build. Occasional updates only — unsubscribe&nbsp;anytime.
                         </p>
                     </form>
                 </div>
@@ -257,11 +257,22 @@
                 <div id="waitlist-step-confirm" class="waitlist-confirm" hidden aria-live="polite">
                     <div class="waitlist-confirm-head">
                         <span class="material-symbols-outlined waitlist-confirm-icon" aria-hidden="true">check_circle</span>
-                        <h2 class="waitlist-title">You're on the early-access&nbsp;list</h2>
+                        <h2 class="waitlist-title">Here's your copy of&nbsp;Sangha</h2>
                     </div>
-                    <p class="waitlist-desc">
-                        I'll email <strong id="waitlist-confirmed-email" class="waitlist-email-echo"></strong> when signed builds are ready to&nbsp;play.
+                    <p class="waitlist-desc" id="waitlist-confirm-desc">
+                        We've saved <strong id="waitlist-confirmed-email" class="waitlist-email-echo"></strong> for update notices — grab the latest macOS build right&nbsp;below:
                     </p>
+                    <div style="margin: 16px 0 24px; display: flex; justify-content: center;">
+                        <a
+                            id="waitlist-download-link"
+                            href="https://github.com/BillTribble/Sangha-Looper/releases/latest"
+                            target="_blank"
+                            rel="noopener"
+                            class="btn btn-primary">
+                            <span class="btn-icon material-symbols-outlined" aria-hidden="true">download</span>
+                            Download Latest Build (macOS Apple&nbsp;Silicon)
+                        </a>
+                    </div>
 
                     <div class="waitlist-setup-block">
                         <div class="waitlist-setup-header">
