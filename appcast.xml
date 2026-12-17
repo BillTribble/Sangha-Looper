@@ -2,18 +2,18 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>Sangha Updates</title>
-    <link>https://billtribble.github.io/Samsara-Looper/</link>
+    <link>https://billtribble.github.io/Sangha-Looper/</link>
     <description>Sangha macOS release feed</description>
     <language>en</language>
     <item>
       <title>🍎 Broad macOS Compatibility</title>
-      <link>https://github.com/BillTribble/Samsara-Looper/releases/tag/v0.9.9</link>
+      <link>https://github.com/BillTribble/Sangha-Looper/releases/tag/v0.9.9</link>
       <pubDate>Thu, 17 Dec 2026 10:25:42 +0000</pubDate>
       <sparkle:version>0.9.9</sparkle:version>
       <sparkle:shortVersionString>0.9.9</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.3</sparkle:minimumSystemVersion>
       <enclosure
-        url="https://github.com/BillTribble/Samsara-Looper/releases/download/v0.9.9/Sangha_v0.9.9_AppleSilicon.pkg"
+        url="https://github.com/BillTribble/Sangha-Looper/releases/download/v0.9.9/Sangha_v0.9.9_AppleSilicon.pkg"
         sparkle:edSignature="JORwrA0XGWItMQ09hHxy/k+x1h/TZEyHmNNzvaaOMR4XG07kdvlugINmr0WTTWoGhiiSnl3NoUotgkMbVfVNAQ==" length="16263898"
         sparkle:installationType="package"
         type="application/octet-stream" />
