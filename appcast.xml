@@ -6,7 +6,7 @@
     <description>Sangha macOS release feed</description>
     <language>en</language>
     <item>
-      <title>🍎 The Broad macOS Compatibility Update</title>
+      <title>🍎 Broad macOS Compatibility</title>
       <link>https://github.com/BillTribble/Samsara-Looper/releases/tag/v0.9.9</link>
       <pubDate>Thu, 17 Dec 2026 10:25:42 +0000</pubDate>
       <sparkle:version>0.9.9</sparkle:version>
