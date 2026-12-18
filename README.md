@@ -12,9 +12,9 @@ Sangha is a real-time audio looper built as a native macOS app with an embedded 
 - 🎛️ Instantly re-loop through FX
 - 🔗 Ableton Link sync
 
-## Early access
+## Public Beta (v0.9)
 
-Signed builds for standalone and VST3 are in progress. Request early access at [billtribble.github.io/Sangha-Looper/#early-access](https://billtribble.github.io/Sangha-Looper/#early-access) to receive an email when the first signed release ships.
+Signed macOS builds (Apple Silicon, Standalone & VST3) are available on the [Releases](https://github.com/BillTribble/Sangha-Looper/releases) page — free to download while in public beta (v1.0 will be a paid release). You can also sign up for update notices at [billtribble.github.io/Sangha-Looper/#early-access](https://billtribble.github.io/Sangha-Looper/#early-access).
 
 ## 🐛 Bug Reports
 
