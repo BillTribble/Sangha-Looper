@@ -262,7 +262,7 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
         } finally {
             submitting = false;
             submitBtn.disabled = false;
-            if (submitLabel) submitLabel.textContent = 'Get a copy';
+            if (submitLabel) submitLabel.textContent = 'Download';
         }
     });
 
