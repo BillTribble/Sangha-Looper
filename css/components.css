@@ -261,6 +261,57 @@
     color: #fca5a5;
 }
 
+.waitlist-optional {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 0.88rem;
+}
+
+.waitlist-optional-label {
+    color: var(--text-muted);
+}
+
+.waitlist-optional-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 4px 0;
+    color: var(--active-accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: opacity 0.2s ease;
+}
+
+.waitlist-optional-link:hover {
+    text-decoration: underline;
+    opacity: 0.9;
+}
+
+.waitlist-optional-icon {
+    font-size: 1.05rem !important;
+    flex-shrink: 0;
+}
+
+.waitlist-confirm-actions {
+    margin: 16px 0 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.waitlist-confirm-actions .btn {
+    width: 100%;
+    max-width: 400px;
+    justify-content: center;
+}
+
 .waitlist-confirm {
     animation: waitlist-fade-in 0.28s ease-out;
 }

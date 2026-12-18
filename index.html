@@ -44,7 +44,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&family=Inter:wght@300;400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/base.css?v=20261129">
-    <link rel="stylesheet" href="css/components.css?v=20261129">
+    <link rel="stylesheet" href="css/components.css?v=20261218">
     <script>
     (function () {
         try {
@@ -252,6 +252,17 @@
                             Direct link to the latest build. Occasional updates only — unsubscribe&nbsp;anytime.
                         </p>
                     </form>
+
+                    <div class="waitlist-optional">
+                        <span class="waitlist-optional-label">Using Ableton Live 12?</span>
+                        <a
+                            href="assets/Sangha-64-Ableton-Native.als"
+                            download="Sangha 64 (Ableton Native).als"
+                            class="waitlist-optional-link">
+                            <span class="material-symbols-outlined waitlist-optional-icon" aria-hidden="true">download</span>
+                            <span>Optional: Sangha 64 template&nbsp;(.als, native devices&nbsp;only)</span>
+                        </a>
+                    </div>
                 </div>
 
                 <div id="waitlist-step-confirm" class="waitlist-confirm" hidden aria-live="polite">
@@ -262,7 +273,7 @@
                     <p class="waitlist-desc" id="waitlist-confirm-desc">
                         We've saved <strong id="waitlist-confirmed-email" class="waitlist-email-echo"></strong> for update notices — grab the latest macOS build right&nbsp;below:
                     </p>
-                    <div style="margin: 16px 0 24px; display: flex; justify-content: center;">
+                    <div class="waitlist-confirm-actions">
                         <a
                             id="waitlist-download-link"
                             href="https://github.com/BillTribble/Sangha-Looper/releases/latest"
@@ -271,6 +282,14 @@
                             class="btn btn-primary">
                             <span class="btn-icon material-symbols-outlined" aria-hidden="true">download</span>
                             Download Latest Build (macOS Apple&nbsp;Silicon)
+                        </a>
+                        <a
+                            id="waitlist-template-link"
+                            href="assets/Sangha-64-Ableton-Native.als"
+                            download="Sangha 64 (Ableton Native).als"
+                            class="btn btn-secondary">
+                            <span class="btn-icon material-symbols-outlined" aria-hidden="true">library_music</span>
+                            Optional: Sangha 64 Ableton Template&nbsp;(.als)
                         </a>
                     </div>
 
