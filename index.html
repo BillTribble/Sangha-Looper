@@ -44,7 +44,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&family=Inter:wght@300;400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/base.css?v=20261129">
-    <link rel="stylesheet" href="css/components.css?v=20261219">
+    <link rel="stylesheet" href="css/components.css?v=20261219b">
     <script>
     (function () {
         try {
@@ -219,9 +219,9 @@
 
             <div class="waitlist-card reveal">
                 <div id="waitlist-step-email" class="waitlist-step">
-                    <h2 class="waitlist-title" id="early-access-heading">Download</h2>
+                    <h2 class="waitlist-title" id="early-access-heading">Get&nbsp;Sangha</h2>
                     <p class="waitlist-desc">
-                        Signed macOS builds (Apple Silicon, Standalone &amp; VST3) are free during the v0.9 public beta. Enter your email for a direct download link&nbsp;😃
+                        Free during the v0.9 public beta. Pick your platform to download the macOS build now — or get notified when yours is&nbsp;ready.
                     </p>
 
                     <form id="waitlist-form" class="waitlist-form" novalidate>
@@ -235,34 +235,50 @@
                                 <span class="waitlist-setup-prompt">What platform do you want to loop on?</span>
                             </div>
                             <div class="waitlist-setup-options" role="group" aria-label="Preferred platform">
-                                <button type="button" class="waitlist-setup-btn" data-platform="macos" aria-pressed="false">macOS</button>
-                                <button type="button" class="waitlist-setup-btn" data-platform="windows" aria-pressed="false">Windows</button>
-                                <button type="button" class="waitlist-setup-btn" data-platform="ios" aria-pressed="false">iOS</button>
-                                <button type="button" class="waitlist-setup-btn" data-platform="android" aria-pressed="false">Android</button>
+                                <button type="button" class="waitlist-setup-btn" data-platform="macos" aria-pressed="false">
+                                    <span class="waitlist-platform-name">macOS</span>
+                                    <span class="waitlist-platform-tag waitlist-platform-tag--live">Available now</span>
+                                </button>
+                                <button type="button" class="waitlist-setup-btn" data-platform="windows" aria-pressed="false">
+                                    <span class="waitlist-platform-name">Windows</span>
+                                    <span class="waitlist-platform-tag">Notify me</span>
+                                </button>
+                                <button type="button" class="waitlist-setup-btn" data-platform="ios" aria-pressed="false">
+                                    <span class="waitlist-platform-name">iOS</span>
+                                    <span class="waitlist-platform-tag">Notify me</span>
+                                </button>
+                                <button type="button" class="waitlist-setup-btn" data-platform="android" aria-pressed="false">
+                                    <span class="waitlist-platform-name">Android</span>
+                                    <span class="waitlist-platform-tag">Notify me</span>
+                                </button>
                             </div>
                         </div>
 
-                        <div class="waitlist-field-row">
-                            <label for="waitlist-email" class="sr-only">Email address</label>
-                            <input
-                                type="email"
-                                id="waitlist-email"
-                                name="email"
-                                class="waitlist-input"
-                                placeholder="you@domain.com"
-                                autocomplete="email"
-                                inputmode="email"
-                                spellcheck="false"
-                                required>
-                            <button type="submit" id="waitlist-submit" class="btn btn-primary waitlist-submit">
-                                <span id="waitlist-submit-label">Download</span>
-                                <span class="btn-icon material-symbols-outlined" id="waitlist-submit-icon" aria-hidden="true">arrow_forward</span>
-                            </button>
-                        </div>
+                        <div id="waitlist-email-panel" class="waitlist-email-panel" hidden>
+                            <p id="waitlist-platform-context" class="waitlist-platform-context"></p>
 
-                        <p id="waitlist-feedback" class="waitlist-note" role="status" aria-live="polite">
-                            Direct link to the latest build. Occasional updates only — unsubscribe&nbsp;anytime.
-                        </p>
+                            <div class="waitlist-field-row">
+                                <label for="waitlist-email" class="sr-only">Email address</label>
+                                <input
+                                    type="email"
+                                    id="waitlist-email"
+                                    name="email"
+                                    class="waitlist-input"
+                                    placeholder="you@domain.com"
+                                    autocomplete="email"
+                                    inputmode="email"
+                                    spellcheck="false"
+                                    required>
+                                <button type="submit" id="waitlist-submit" class="btn btn-primary waitlist-submit">
+                                    <span id="waitlist-submit-label">Download</span>
+                                    <span class="btn-icon material-symbols-outlined" id="waitlist-submit-icon" aria-hidden="true">arrow_forward</span>
+                                </button>
+                            </div>
+
+                            <p id="waitlist-feedback" class="waitlist-note" role="status" aria-live="polite">
+                                Direct link to the latest build. Occasional updates only — unsubscribe&nbsp;anytime.
+                            </p>
+                        </div>
                     </form>
 
                     <div class="waitlist-optional">
@@ -280,12 +296,12 @@
                 <div id="waitlist-step-confirm" class="waitlist-confirm" hidden aria-live="polite">
                     <div class="waitlist-confirm-head">
                         <span class="material-symbols-outlined waitlist-confirm-icon" aria-hidden="true">check_circle</span>
-                        <h2 class="waitlist-title">Here's your copy of&nbsp;Sangha</h2>
+                        <h2 class="waitlist-title" id="waitlist-confirm-title">Here's your copy of&nbsp;Sangha</h2>
                     </div>
                     <p class="waitlist-desc" id="waitlist-confirm-desc">
                         We've saved <strong id="waitlist-confirmed-email" class="waitlist-email-echo"></strong> for update notices — grab the latest macOS build right&nbsp;below:
                     </p>
-                    <div class="waitlist-confirm-actions">
+                    <div id="waitlist-confirm-actions" class="waitlist-confirm-actions">
                         <a
                             id="waitlist-download-link"
                             href="https://releases.btribble.com/latest"
@@ -304,19 +320,9 @@
                             Optional: Ableton Live&nbsp;Template
                         </a>
                     </div>
-
-                    <div id="waitlist-confirm-setup" class="waitlist-setup-block">
-                        <div class="waitlist-setup-header">
-                            <span class="waitlist-setup-prompt">What platform do you want to loop on?</span>
-                            <span id="waitlist-platform-status" class="waitlist-saved" hidden>Saved ✓</span>
-                        </div>
-                        <div class="waitlist-setup-options" role="group" aria-label="Preferred platform">
-                            <button type="button" class="waitlist-setup-btn" data-platform="macos" aria-pressed="false">macOS</button>
-                            <button type="button" class="waitlist-setup-btn" data-platform="windows" aria-pressed="false">Windows</button>
-                            <button type="button" class="waitlist-setup-btn" data-platform="ios" aria-pressed="false">iOS</button>
-                            <button type="button" class="waitlist-setup-btn" data-platform="android" aria-pressed="false">Android</button>
-                        </div>
-                    </div>
+                    <p id="waitlist-alt-mac" class="waitlist-alt-mac" hidden>
+                        Also have a Mac? <a href="https://releases.btribble.com/" target="_blank" rel="noopener">View macOS releases&nbsp;&rarr;</a>
+                    </p>
                 </div>
             </div>
         </section>

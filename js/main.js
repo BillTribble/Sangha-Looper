@@ -94,6 +94,40 @@ function trackWaitlistClick(buttonId) {
     } catch (_) {}
 }
 
+function trackPlatformClick(platform) {
+    try {
+        if (!platform || isBotClient()) return;
+        const payload = {
+            platform,
+            session_id: getOrCreateVisitorSeed(),
+            is_owner: isOwnerDevice()
+        };
+        if (typeof window !== 'undefined' && window.__BT_ALLOW_TEST_CLICKS__ === true) {
+            payload.allow_test_bot = true;
+        }
+        const endpoint = `${getEventsApiBase()}/api/sangha-platform-click`;
+        const bodyStr = JSON.stringify(payload);
+        let sent = false;
+        if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+            try {
+                sent = navigator.sendBeacon(endpoint, bodyStr);
+            } catch (_) {
+                sent = false;
+            }
+        }
+        if (!sent && typeof fetch === 'function') {
+            fetch(endpoint, {
+                method: 'POST',
+                mode: 'cors',
+                credentials: 'omit',
+                keepalive: true,
+                headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                body: bodyStr
+            }).catch(() => {});
+        }
+    } catch (_) {}
+}
+
 (function syncExplicitOwnerParamRemote() {
     try {
         const qp = new URLSearchParams(window.location.search).get('owner');
@@ -135,8 +169,9 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
                     link.id || (link.classList.contains('nav-link--cta') ? 'nav-early-access-cta' : 'early-access-cta')
                 );
                 const emailInput = document.getElementById('waitlist-email');
+                const emailPanel = document.getElementById('waitlist-email-panel');
                 const stepEmail = document.getElementById('waitlist-step-email');
-                if (emailInput && stepEmail && !stepEmail.hidden) {
+                if (emailInput && emailPanel && !emailPanel.hidden && stepEmail && !stepEmail.hidden) {
                     setTimeout(() => {
                         emailInput.focus({ preventScroll: true });
                     }, 350);
@@ -155,9 +190,11 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
     }
 }
 
-// 2-Step Progressive Early Access Waitlist
+// 2-Step Platform-First Download / Waitlist Card
 (function initWaitlistForm() {
     const form = document.getElementById('waitlist-form');
+    const emailPanel = document.getElementById('waitlist-email-panel');
+    const platformContextEl = document.getElementById('waitlist-platform-context');
     const emailInput = document.getElementById('waitlist-email');
     const hpInput = document.getElementById('waitlist-website');
     const submitBtn = document.getElementById('waitlist-submit');
@@ -165,33 +202,56 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
     const feedbackEl = document.getElementById('waitlist-feedback');
     const stepEmail = document.getElementById('waitlist-step-email');
     const stepConfirm = document.getElementById('waitlist-step-confirm');
+    const confirmTitleEl = document.getElementById('waitlist-confirm-title');
     const confirmDescEl = document.getElementById('waitlist-confirm-desc');
-    const confirmedEmailEl = document.getElementById('waitlist-confirmed-email');
+    const confirmActionsEl = document.getElementById('waitlist-confirm-actions');
     const downloadLinkEl = document.getElementById('waitlist-download-link');
-    const platformStatusEl = document.getElementById('waitlist-platform-status');
+    const templateLinkEl = document.getElementById('waitlist-template-link');
+    const altMacEl = document.getElementById('waitlist-alt-mac');
     const preSetupButtons = stepEmail ? stepEmail.querySelectorAll('.waitlist-setup-btn') : [];
-    const confirmSetupBlock = document.getElementById('waitlist-confirm-setup');
-    const confirmSetupButtons = stepConfirm ? stepConfirm.querySelectorAll('.waitlist-setup-btn') : [];
 
     if (!form || !emailInput || !submitBtn) return;
 
-    let activeEmail = '';
-    let activeSignupToken = '';
+    const PLATFORM_META = {
+        macos: {
+            label: 'macOS',
+            context: 'Signed Apple Silicon build (Standalone & VST3), free during the v0.9 public beta. Enter your email for a direct download link.',
+            submitLabel: 'Download',
+            note: 'Direct link to the latest build. Occasional updates only — unsubscribe anytime.'
+        },
+        windows: {
+            label: 'Windows',
+            context: 'Sangha is macOS-only for now — your vote helps decide what gets built next. Enter your email and I\'ll let you know when the Windows version is ready.',
+            submitLabel: 'Notify me',
+            note: 'One email when it\'s ready, plus occasional big updates — unsubscribe anytime.'
+        },
+        ios: {
+            label: 'iOS',
+            context: 'Sangha is macOS-only for now — your vote helps decide what gets built next. Enter your email and I\'ll let you know when the iOS version is ready.',
+            submitLabel: 'Notify me',
+            note: 'One email when it\'s ready, plus occasional big updates — unsubscribe anytime.'
+        },
+        android: {
+            label: 'Android',
+            context: 'Sangha is macOS-only for now — your vote helps decide what gets built next. Enter your email and I\'ll let you know when the Android version is ready.',
+            submitLabel: 'Notify me',
+            note: 'One email when it\'s ready, plus occasional big updates — unsubscribe anytime.'
+        }
+    };
+
     let selectedPlatform = '';
     let submitting = false;
+    const trackedPlatforms = new Set();
 
-    preSetupButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const platform = btn.getAttribute('data-platform') || '';
-            if (!platform) return;
-            selectedPlatform = selectedPlatform === platform ? '' : platform;
-            preSetupButtons.forEach(other => {
-                const match = other.getAttribute('data-platform') === selectedPlatform;
-                other.classList.toggle('is-selected', match);
-                other.setAttribute('aria-pressed', match ? 'true' : 'false');
-            });
-        });
-    });
+    function getDefaultNote() {
+        const meta = PLATFORM_META[selectedPlatform];
+        return meta ? meta.note : 'Direct link to the latest build. Occasional updates only — unsubscribe anytime.';
+    }
+
+    function getDefaultSubmitLabel() {
+        const meta = PLATFORM_META[selectedPlatform];
+        return meta ? meta.submitLabel : 'Download';
+    }
 
     function setError(msg) {
         emailInput.classList.add('is-invalid');
@@ -204,10 +264,47 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
     function clearError() {
         emailInput.classList.remove('is-invalid');
         if (feedbackEl) {
-            feedbackEl.textContent = 'Direct link to the latest build. Occasional updates only — unsubscribe anytime.';
+            feedbackEl.textContent = getDefaultNote();
             feedbackEl.classList.remove('is-error');
         }
     }
+
+    preSetupButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const platform = btn.getAttribute('data-platform') || '';
+            const meta = PLATFORM_META[platform];
+            if (!meta) return;
+
+            const wasHidden = emailPanel ? emailPanel.hidden : false;
+            selectedPlatform = platform;
+
+            preSetupButtons.forEach(other => {
+                const match = other.getAttribute('data-platform') === selectedPlatform;
+                other.classList.toggle('is-selected', match);
+                other.setAttribute('aria-pressed', match ? 'true' : 'false');
+            });
+
+            if (!trackedPlatforms.has(platform)) {
+                trackedPlatforms.add(platform);
+                trackPlatformClick(platform);
+            }
+
+            if (platformContextEl) {
+                platformContextEl.textContent = meta.context;
+            }
+            if (submitLabel && !submitting) {
+                submitLabel.textContent = meta.submitLabel;
+            }
+            clearError();
+
+            if (emailPanel) {
+                emailPanel.hidden = false;
+            }
+            if (wasHidden && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+                emailInput.focus({ preventScroll: true });
+            }
+        });
+    });
 
     emailInput.addEventListener('input', () => {
         if (emailInput.classList.contains('is-invalid')) {
@@ -218,6 +315,11 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
     form.addEventListener('submit', async e => {
         e.preventDefault();
         if (submitting) return;
+        if (!selectedPlatform || !PLATFORM_META[selectedPlatform]) {
+            if (emailPanel) emailPanel.hidden = false;
+            setError('Please pick a platform first.');
+            return;
+        }
 
         const rawEmail = emailInput.value.trim();
         const domain = (rawEmail.split('@')[1] || '');
@@ -244,12 +346,10 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
                 email: rawEmail,
                 website: hpInput ? hpInput.value : '',
                 source: 'sangha-looper',
+                platform: selectedPlatform,
                 session_id: getOrCreateVisitorSeed(),
                 is_owner: isOwnerDevice()
             };
-            if (selectedPlatform) {
-                payload.platform = selectedPlatform;
-            }
             const resp = await fetch(`${getEventsApiBase()}/api/sangha-interest`, {
                 method: 'POST',
                 mode: 'cors',
@@ -263,21 +363,58 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
                 throw new Error(data.error || 'Could not save right now. Please try again in a moment.');
             }
 
-            activeEmail = rawEmail;
-            activeSignupToken = data.signup_token || '';
-            if (downloadLinkEl && data.download_url) {
-                downloadLinkEl.href = data.download_url;
+            const meta = PLATFORM_META[selectedPlatform];
+            const isMac = selectedPlatform === 'macos';
+            const isWindows = selectedPlatform === 'windows';
+
+            if (confirmTitleEl) {
+                confirmTitleEl.textContent = isMac
+                    ? "Here's your copy of Sangha"
+                    : `You're on the ${meta.label} list`;
             }
-            if (confirmDescEl && data.welcome_email_sent) {
-                confirmDescEl.innerHTML = `We've emailed the download link to <strong class="waitlist-email-echo"></strong> — or grab the latest macOS build right below:`;
-                const strong = confirmDescEl.querySelector('strong');
-                if (strong) strong.textContent = rawEmail;
-            } else if (confirmedEmailEl) {
-                confirmedEmailEl.textContent = rawEmail;
+
+            if (confirmDescEl) {
+                if (isMac) {
+                    const lead = data.welcome_email_sent
+                        ? "We've emailed the releases link to "
+                        : "We've saved ";
+                    const tail = data.welcome_email_sent
+                        ? " — or grab the latest macOS build right below:"
+                        : " for update notices — grab the latest macOS build right below:";
+                    confirmDescEl.textContent = '';
+                    confirmDescEl.appendChild(document.createTextNode(lead));
+                    const strong = document.createElement('strong');
+                    strong.className = 'waitlist-email-echo';
+                    strong.textContent = rawEmail;
+                    confirmDescEl.appendChild(strong);
+                    confirmDescEl.appendChild(document.createTextNode(tail));
+                } else {
+                    confirmDescEl.textContent = '';
+                    confirmDescEl.appendChild(document.createTextNode(`I've noted your vote for ${meta.label} and saved `));
+                    const strong = document.createElement('strong');
+                    strong.className = 'waitlist-email-echo';
+                    strong.textContent = rawEmail;
+                    confirmDescEl.appendChild(strong);
+                    confirmDescEl.appendChild(document.createTextNode(`. You'll be the first to know as soon as ${/^[aeiou]/i.test(meta.label) ? 'an' : 'a'} ${meta.label} version is ready.`));
+                }
             }
-            if (confirmSetupBlock) {
-                confirmSetupBlock.hidden = Boolean(selectedPlatform);
+
+            if (downloadLinkEl) {
+                if (data.download_url) {
+                    downloadLinkEl.href = data.download_url;
+                }
+                downloadLinkEl.hidden = !isMac;
             }
+            if (templateLinkEl) {
+                templateLinkEl.hidden = !(isMac || isWindows);
+            }
+            if (confirmActionsEl) {
+                confirmActionsEl.hidden = !(isMac || isWindows);
+            }
+            if (altMacEl) {
+                altMacEl.hidden = isMac;
+            }
+
             if (stepEmail) stepEmail.hidden = true;
             if (stepConfirm) stepConfirm.hidden = false;
         } catch (err) {
@@ -285,48 +422,8 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
         } finally {
             submitting = false;
             submitBtn.disabled = false;
-            if (submitLabel) submitLabel.textContent = 'Download';
+            if (submitLabel) submitLabel.textContent = getDefaultSubmitLabel();
         }
-    });
-
-    confirmSetupButtons.forEach(btn => {
-        btn.addEventListener('click', async () => {
-            const platform = btn.getAttribute('data-platform');
-            if (!platform || !activeEmail || !activeSignupToken) return;
-
-            confirmSetupButtons.forEach(other => {
-                const match = other === btn;
-                other.classList.toggle('is-selected', match);
-                other.setAttribute('aria-pressed', match ? 'true' : 'false');
-            });
-
-            if (platformStatusEl) {
-                platformStatusEl.hidden = false;
-                platformStatusEl.textContent = 'Saving…';
-            }
-
-            try {
-                const resp = await fetch(`${getEventsApiBase()}/api/sangha-interest`, {
-                    method: 'POST',
-                    mode: 'cors',
-                    credentials: 'omit',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        email: activeEmail,
-                        signup_token: activeSignupToken,
-                        platform
-                    })
-                });
-                const data = await resp.json().catch(() => ({}));
-                if (resp.ok && data.ok && platformStatusEl) {
-                    platformStatusEl.textContent = 'Saved ✓';
-                } else if (platformStatusEl) {
-                    platformStatusEl.hidden = true;
-                }
-            } catch (_) {
-                if (platformStatusEl) platformStatusEl.hidden = true;
-            }
-        });
     });
 })();
 
