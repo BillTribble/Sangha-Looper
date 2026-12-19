@@ -169,13 +169,29 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
     const confirmedEmailEl = document.getElementById('waitlist-confirmed-email');
     const downloadLinkEl = document.getElementById('waitlist-download-link');
     const platformStatusEl = document.getElementById('waitlist-platform-status');
-    const setupButtons = document.querySelectorAll('.waitlist-setup-btn');
+    const preSetupButtons = stepEmail ? stepEmail.querySelectorAll('.waitlist-setup-btn') : [];
+    const confirmSetupBlock = document.getElementById('waitlist-confirm-setup');
+    const confirmSetupButtons = stepConfirm ? stepConfirm.querySelectorAll('.waitlist-setup-btn') : [];
 
     if (!form || !emailInput || !submitBtn) return;
 
     let activeEmail = '';
     let activeSignupToken = '';
+    let selectedPlatform = '';
     let submitting = false;
+
+    preSetupButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const platform = btn.getAttribute('data-platform') || '';
+            if (!platform) return;
+            selectedPlatform = selectedPlatform === platform ? '' : platform;
+            preSetupButtons.forEach(other => {
+                const match = other.getAttribute('data-platform') === selectedPlatform;
+                other.classList.toggle('is-selected', match);
+                other.setAttribute('aria-pressed', match ? 'true' : 'false');
+            });
+        });
+    });
 
     function setError(msg) {
         emailInput.classList.add('is-invalid');
@@ -224,18 +240,22 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
         if (submitLabel) submitLabel.textContent = 'Saving…';
 
         try {
+            const payload = {
+                email: rawEmail,
+                website: hpInput ? hpInput.value : '',
+                source: 'sangha-looper',
+                session_id: getOrCreateVisitorSeed(),
+                is_owner: isOwnerDevice()
+            };
+            if (selectedPlatform) {
+                payload.platform = selectedPlatform;
+            }
             const resp = await fetch(`${getEventsApiBase()}/api/sangha-interest`, {
                 method: 'POST',
                 mode: 'cors',
                 credentials: 'omit',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email: rawEmail,
-                    website: hpInput ? hpInput.value : '',
-                    source: 'sangha-looper',
-                    session_id: getOrCreateVisitorSeed(),
-                    is_owner: isOwnerDevice()
-                })
+                body: JSON.stringify(payload)
             });
 
             const data = await resp.json().catch(() => ({}));
@@ -255,6 +275,9 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
             } else if (confirmedEmailEl) {
                 confirmedEmailEl.textContent = rawEmail;
             }
+            if (confirmSetupBlock) {
+                confirmSetupBlock.hidden = Boolean(selectedPlatform);
+            }
             if (stepEmail) stepEmail.hidden = true;
             if (stepConfirm) stepConfirm.hidden = false;
         } catch (err) {
@@ -266,12 +289,12 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
         }
     });
 
-    setupButtons.forEach(btn => {
+    confirmSetupButtons.forEach(btn => {
         btn.addEventListener('click', async () => {
             const platform = btn.getAttribute('data-platform');
             if (!platform || !activeEmail || !activeSignupToken) return;
 
-            setupButtons.forEach(other => {
+            confirmSetupButtons.forEach(other => {
                 const match = other === btn;
                 other.classList.toggle('is-selected', match);
                 other.setAttribute('aria-pressed', match ? 'true' : 'false');

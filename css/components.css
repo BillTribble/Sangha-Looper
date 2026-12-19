@@ -185,6 +185,10 @@
     margin-bottom: 28px;
 }
 
+#waitlist-step-email .waitlist-desc {
+    margin-bottom: 22px;
+}
+
 .waitlist-form {
     position: relative;
 }
@@ -353,6 +357,17 @@
     margin-top: 8px;
     padding-top: 24px;
     border-top: 1px solid var(--border-subtle);
+}
+
+.waitlist-setup-block--pre {
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding-top: 0;
+    border-top: none;
+}
+
+.waitlist-setup-block--pre .waitlist-setup-header {
+    margin-bottom: 10px;
 }
 
 .waitlist-setup-header {
