@@ -329,14 +329,14 @@
                     Found a bug? Have a feature idea? Let me&nbsp;know
                 </p>
                 <div class="feedback-actions">
-                    <a href="https://github.com/BillTribble/Sangha-Looper/issues/new?labels=bug&template=bug_report.md&title=%5BBug%5D+" class="btn btn-secondary" target="_blank" rel="noopener">
+                    <button type="button" class="btn btn-secondary" data-feedback-open="bug">
                         <span class="btn-icon material-symbols-outlined">bug_report</span>
                         Report a&nbsp;bug
-                    </a>
-                    <a href="https://github.com/BillTribble/Sangha-Looper/issues/new?labels=enhancement&title=%5BFeature%5D+" class="btn btn-secondary" target="_blank" rel="noopener">
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-feedback-open="feature">
                         <span class="btn-icon material-symbols-outlined">lightbulb</span>
                         Request a&nbsp;feature
-                    </a>
+                    </button>
                 </div>
             </div>
         </section>
@@ -353,13 +353,48 @@
         <footer class="footer">
             <p class="footer-text">© 2026 Actual Vibes Ltd. All rights&nbsp;reserved.</p>
             <div class="footer-links">
-                <a href="https://github.com/BillTribble/Sangha-Looper" class="footer-link" target="_blank" rel="noopener">GitHub</a>
-                <a href="https://github.com/BillTribble/Sangha-Looper/issues" class="footer-link" target="_blank" rel="noopener">Issues</a>
+                <a href="#early-access" class="footer-link">Download</a>
+                <a href="#feedback" class="footer-link">Feedback</a>
             </div>
         </footer>
 
     </div>
 
-    <script src="js/main.js?v=20261219"></script>
+    <div class="feedback-modal-backdrop" id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title" hidden>
+        <div class="feedback-modal">
+            <div class="feedback-modal-head">
+                <h3 class="feedback-modal-title" id="feedback-modal-title">Report a bug</h3>
+                <button type="button" class="feedback-modal-close" id="feedback-modal-close" aria-label="Close feedback dialog">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="feedback-type-toggle" role="group" aria-label="Feedback type">
+                <button type="button" class="feedback-type-btn is-active" data-feedback-kind="bug" aria-pressed="true">Bug report</button>
+                <button type="button" class="feedback-type-btn" data-feedback-kind="feature" aria-pressed="false">Feature request</button>
+            </div>
+            <form id="feedback-form" novalidate>
+                <input type="text" id="feedback-website" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;pointer-events:none" aria-hidden="true">
+                <label class="feedback-field">
+                    <span class="feedback-label">Summary</span>
+                    <input type="text" id="feedback-title" class="feedback-input" maxlength="140" placeholder="Short summary of what happened" required>
+                </label>
+                <label class="feedback-field">
+                    <span class="feedback-label">Details</span>
+                    <textarea id="feedback-description" class="feedback-textarea" rows="4" maxlength="6000" placeholder="Steps to reproduce, DAW or macOS version, or your idea" required></textarea>
+                </label>
+                <label class="feedback-field">
+                    <span class="feedback-label">Email or name (optional)</span>
+                    <input type="text" id="feedback-contact" class="feedback-input" maxlength="160" placeholder="So I can reply if needed">
+                </label>
+                <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+                <div class="feedback-modal-actions">
+                    <button type="button" class="btn btn-secondary" id="feedback-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="feedback-submit-btn">Send feedback</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js?v=20261219b"></script>
 </body>
 </html>

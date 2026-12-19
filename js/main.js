@@ -447,3 +447,136 @@ if (heroVideo && unmuteBtn) {
         }
     });
 }
+
+// Inline Feedback / Bug Report modal backed by /api/sangha-bug
+(function initFeedbackModal() {
+    const backdrop = document.getElementById('feedback-modal');
+    const form = document.getElementById('feedback-form');
+    const titleHeading = document.getElementById('feedback-modal-title');
+    const closeBtn = document.getElementById('feedback-modal-close');
+    const cancelBtn = document.getElementById('feedback-cancel-btn');
+    const submitBtn = document.getElementById('feedback-submit-btn');
+    const summaryInput = document.getElementById('feedback-title');
+    const descInput = document.getElementById('feedback-description');
+    const contactInput = document.getElementById('feedback-contact');
+    const hpInput = document.getElementById('feedback-website');
+    const statusEl = document.getElementById('feedback-status');
+    const typeBtns = backdrop ? backdrop.querySelectorAll('.feedback-type-btn') : [];
+    const openBtns = document.querySelectorAll('[data-feedback-open]');
+
+    if (!backdrop || !form || !summaryInput || !descInput || !submitBtn) return;
+
+    let kind = 'bug';
+    let submitting = false;
+
+    function setKind(nextKind) {
+        kind = nextKind === 'feature' ? 'feature' : 'bug';
+        if (titleHeading) {
+            titleHeading.textContent = kind === 'feature' ? 'Request a feature' : 'Report a bug';
+        }
+        summaryInput.placeholder =
+            kind === 'feature'
+                ? 'Short summary of your feature idea'
+                : 'Short summary of what happened';
+        typeBtns.forEach(btn => {
+            const active = btn.getAttribute('data-feedback-kind') === kind;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    }
+
+    function setStatus(msg, cls) {
+        if (!statusEl) return;
+        statusEl.textContent = msg || '';
+        statusEl.classList.remove('is-error', 'is-success');
+        if (cls) statusEl.classList.add(cls);
+    }
+
+    function openModal(initialKind) {
+        setKind(initialKind);
+        setStatus('');
+        backdrop.hidden = false;
+        setTimeout(() => summaryInput.focus(), 30);
+    }
+
+    function closeModal() {
+        backdrop.hidden = true;
+    }
+
+    openBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            openModal(btn.getAttribute('data-feedback-open') || 'bug');
+        });
+    });
+
+    typeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            setKind(btn.getAttribute('data-feedback-kind') || 'bug');
+        });
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) closeModal();
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !backdrop.hidden) closeModal();
+    });
+
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (submitting) return;
+
+        const rawTitle = summaryInput.value.trim();
+        const rawDesc = descInput.value.trim();
+        if (rawTitle.length < 3) {
+            setStatus('Please enter a short summary (at least 3 characters).', 'is-error');
+            summaryInput.focus();
+            return;
+        }
+        if (rawDesc.length < 5) {
+            setStatus('Please add a few details (at least 5 characters).', 'is-error');
+            descInput.focus();
+            return;
+        }
+
+        submitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending…';
+        setStatus('');
+
+        try {
+            const payload = {
+                title: kind === 'feature' ? `[Feature Request] ${rawTitle}` : rawTitle,
+                description: rawDesc,
+                reporterContact: contactInput ? contactInput.value.trim() : '',
+                website: hpInput ? hpInput.value : '',
+                appVersion: 'website',
+                mode: kind,
+                clientType: 'web-landing',
+                viewport: `${window.innerWidth}x${window.innerHeight}`
+            };
+            const resp = await fetch(`${getEventsApiBase()}/api/sangha-bug`, {
+                method: 'POST',
+                mode: 'cors',
+                credentials: 'omit',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || !data.ok) {
+                setStatus(data.error || 'Could not send feedback right now. Please try again.', 'is-error');
+                return;
+            }
+            form.reset();
+            setStatus('Thanks! Your feedback was sent straight to Bill.', 'is-success');
+        } catch (_) {
+            setStatus('Network error sending feedback. Please try again.', 'is-error');
+        } finally {
+            submitting = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Send feedback';
+        }
+    });
+})();
