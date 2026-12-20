@@ -51,6 +51,9 @@
         </g>
     </g>
 
+    <!-- Connector: Mac / iPad to Audio Interface -->
+    <line x1="480" y1="372" x2="480" y2="382" stroke="#8a8599" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+
     <!-- Center: Audio Interface -->
     <g transform="translate(430, 390)">
         <rect x="0" y="0" width="100" height="35" rx="4" class="device device-bg"/>
