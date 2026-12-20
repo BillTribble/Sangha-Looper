@@ -122,7 +122,7 @@
         <rect x="0" y="0" width="74" height="54" rx="6.5" class="accent accent-bg glow"/>
         <rect x="5" y="5" width="64" height="44" rx="3" class="accent" stroke-width="1.5" opacity="0.45"/>
         <line x1="28" y1="45" x2="46" y2="45" class="accent" stroke-width="1.5" opacity="0.65"/>
-        <text x="37" y="30" class="screen-label">iPad</text>
+        <text x="37" y="30" class="screen-label">Tablet</text>
         <g transform="translate(37, -13)" class="glow">
             <path d="M -10 -10 A 15 15 0 0 1 10 -10" class="wifi"/>
             <path d="M -18 -18 A 25 25 0 0 1 18 -18" class="wifi"/>
