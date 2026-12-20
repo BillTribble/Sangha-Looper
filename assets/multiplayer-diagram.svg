@@ -13,23 +13,38 @@
             .glow-strong { filter: drop-shadow(0 0 20px rgba(87, 222, 227, 0.8)); }
             .text { font-family: 'Outfit', -apple-system, sans-serif; fill: #f0eef5; font-size: 18px; text-anchor: middle; font-weight: 500; }
             .text-sm { font-family: 'Outfit', -apple-system, sans-serif; fill: #8a8599; font-size: 14px; text-anchor: middle; }
+            .slash-divider { stroke: #5a5570; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+            .screen-label { font-family: 'Outfit', -apple-system, sans-serif; fill: #57DEE3; font-size: 12px; text-anchor: middle; font-weight: 500; letter-spacing: 0.01em; }
+            .screen-label-sm { font-family: 'Outfit', -apple-system, sans-serif; fill: #57DEE3; font-size: 11px; text-anchor: middle; font-weight: 500; }
         </style>
     </defs>
-    
+
     <!-- Wireless Connections to Audio Interface (Colored dashed lines) -->
     <path d="M 250.8 386.8 L 250.8 485 L 450 485 L 450 425" class="wifi" stroke-dasharray="4 8" opacity="0.6"/>
     <path d="M 801.9 385.5 L 801.9 485 L 510 485 L 510 425" class="wifi" stroke-dasharray="4 8" opacity="0.6"/>
     <path d="M 762 685.1 L 762 712 L 480 712 L 480 425" class="wifi" stroke-dasharray="4 8" opacity="0.6"/>
 
-    <!-- Center: MacBook -->
-    <g transform="translate(407.8, 265.5)">
-        <rect x="25" y="0" width="90" height="60" rx="5" class="device device-bg"/>
-        <path d="M 0 65 L 140 65 A 5 5 0 0 0 140 60 L 0 60 A 5 5 0 0 0 0 65 Z" class="device device-bg"/>
-        <rect x="30" y="5" width="80" height="50" rx="2" class="device" stroke-width="1.5" opacity="0.5"/>
-        <rect x="35" y="10" width="70" height="18" rx="1.5" fill="#57DEE3" opacity="0.2"/>
-        <rect x="35" y="35" width="70" height="12" rx="1.5" fill="#57DEE3" opacity="0.1"/>
-        <text x="70" y="95" class="text">MacBook</text>
-        <g transform="translate(70, -20)" class="glow-strong">
+    <!-- Center: Mac / iPad -->
+    <g transform="translate(480, 265.5)">
+        <!-- Compact MacBook (left) -->
+        <rect x="-78" y="13" width="58" height="41" rx="4" class="device device-bg"/>
+        <path d="M -87 59 L -11 59 A 3.5 3.5 0 0 0 -11 54 L -87 54 A 3.5 3.5 0 0 0 -87 59 Z" class="device device-bg"/>
+        <rect x="-74" y="17" width="50" height="33" rx="2" class="device" stroke-width="1.5" opacity="0.5"/>
+        <rect x="-70.5" y="20.5" width="43" height="11.5" rx="1.5" fill="#57DEE3" opacity="0.2"/>
+        <rect x="-70.5" y="36" width="43" height="8" rx="1.5" fill="#57DEE3" opacity="0.1"/>
+
+        <!-- Slash divider -->
+        <line x1="-1" y1="53" x2="11" y2="17" class="slash-divider"/>
+
+        <!-- Compact Landscape iPad (right) -->
+        <rect x="21" y="11" width="66" height="48" rx="6" class="device device-bg"/>
+        <rect x="26" y="16" width="56" height="38" rx="2.5" class="device" stroke-width="1.5" opacity="0.5"/>
+        <rect x="30" y="20" width="48" height="12" rx="1.5" fill="#57DEE3" opacity="0.2"/>
+        <rect x="30" y="36" width="48" height="8.5" rx="1.5" fill="#57DEE3" opacity="0.1"/>
+        <line x1="46" y1="50.5" x2="62" y2="50.5" stroke="#8a8599" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+
+        <text x="0" y="95" class="text">Mac / iPad</text>
+        <g transform="translate(0, -18)" class="glow-strong">
             <path d="M -12 -12 A 18 18 0 0 1 12 -12" class="wifi"/>
             <path d="M -22 -22 A 30 30 0 0 1 22 -22" class="wifi"/>
             <circle cx="0" cy="-2" r="3" class="accent-fill"/>
@@ -65,24 +80,12 @@
         <text x="33.7" y="100" class="text">Vocals</text>
     </g>
 
-    <!-- Left: iPhone (Singer) -->
-    <g transform="translate(153.9, 268.9)">
-        <rect x="0" y="0" width="50" height="100" rx="8" class="accent accent-bg glow"/>
-        <rect x="5" y="5" width="40" height="90" rx="4" class="accent" stroke-width="1.5" opacity="0.3"/>
-        <!-- Window-like grid in top half -->
-        <g opacity="0.6">
-            <rect x="10" y="15" width="30" height="30" rx="2" class="accent" stroke-width="1" fill="none"/>
-            <line x1="10" y1="30" x2="40" y2="30" class="accent" stroke-width="1"/>
-            <line x1="25" y1="15" x2="25" y2="45" class="accent" stroke-width="1"/>
-        </g>
-        <!-- Waveform in bottom half -->
-        <g class="glow" opacity="0.8">
-            <line x1="14" y1="62" x2="14" y2="72" class="accent" stroke-width="2" stroke-linecap="round"/>
-            <line x1="19.5" y1="58" x2="19.5" y2="76" class="accent" stroke-width="2" stroke-linecap="round"/>
-            <line x1="25" y1="54" x2="25" y2="80" class="accent" stroke-width="2" stroke-linecap="round"/>
-            <line x1="30.5" y1="58" x2="30.5" y2="76" class="accent" stroke-width="2" stroke-linecap="round"/>
-            <line x1="36" y1="62" x2="36" y2="72" class="accent" stroke-width="2" stroke-linecap="round"/>
-        </g>
+    <!-- Left: Phone (Singer) -->
+    <g transform="translate(154, 276)">
+        <rect x="0" y="0" width="50" height="82" rx="8" class="accent accent-bg glow"/>
+        <rect x="4.5" y="5" width="41" height="72" rx="4" class="accent" stroke-width="1.5" opacity="0.45"/>
+        <line x1="18" y1="72.5" x2="32" y2="72.5" class="accent" stroke-width="1.5" opacity="0.65"/>
+        <text x="25" y="43" class="screen-label-sm">Phone</text>
         <g transform="translate(25, -12)" class="glow">
             <path d="M -8 -8 A 12 12 0 0 1 8 -8" class="wifi"/>
             <path d="M -14 -14 A 20 20 0 0 1 14 -14" class="wifi"/>
@@ -115,49 +118,15 @@
     </g>
 
     <!-- Right Top: iPad (Keys) -->
-    <g transform="translate(632, 288.4)">
-        <g transform="scale(1)">
-            <rect x="0" y="0" width="105" height="75" rx="8" class="accent accent-bg glow"/>
-            <rect x="5" y="5" width="95" height="65" rx="4" class="accent" stroke-width="1.5" opacity="0.3"/>
-            <!-- Active iPad Screen Area -->
-            <rect x="15" y="12" width="75" height="50" rx="3" class="accent" stroke-width="1.5" opacity="0.5"/>
-            
-            <!-- Left/Right Screen Splitter -->
-            <line x1="50" y1="12" x2="50" y2="62" class="accent" stroke-width="1" opacity="0.4"/>
-            
-            <!-- LEFT HALF: Three Panel Grid with Ball -->
-            <line x1="32.5" y1="12" x2="32.5" y2="62" class="accent" stroke-width="1" opacity="0.4"/>
-            <line x1="15" y1="37" x2="32.5" y2="37" class="accent" stroke-width="1" opacity="0.4"/>
-            <!-- Glowing Ball inside the Right panel of Left Half (X: 32.5 to 50, Y: 12 to 62) -->
-            <circle cx="41.25" cy="37" r="4.5" class="accent-fill glow-strong"/>
-
-            <!-- TOP RIGHT: Faders above waveform -->
-            <!-- Fader 1 -->
-            <line x1="58" y1="16" x2="58" y2="32" class="accent" stroke-width="1.5" opacity="0.4"/>
-            <circle cx="58" cy="24" r="2.5" class="accent-fill"/>
-            <!-- Fader 2 -->
-            <line x1="70" y1="16" x2="70" y2="32" class="accent" stroke-width="1.5" opacity="0.4"/>
-            <circle cx="70" cy="20" r="2.5" class="accent-fill"/>
-            <!-- Fader 3 -->
-            <line x1="82" y1="16" x2="82" y2="32" class="accent" stroke-width="1.5" opacity="0.4"/>
-            <circle cx="82" cy="28" r="2.5" class="accent-fill"/>
-
-            <!-- BOTTOM RIGHT: Waveform -->
-            <g class="glow" opacity="0.8">
-                <line x1="56" y1="46" x2="56" y2="52" class="accent" stroke-width="2" stroke-linecap="round"/>
-                <line x1="62" y1="42" x2="62" y2="56" class="accent" stroke-width="2" stroke-linecap="round"/>
-                <line x1="68" y1="40" x2="68" y2="58" class="accent" stroke-width="2" stroke-linecap="round"/>
-                <line x1="74" y1="44" x2="74" y2="54" class="accent" stroke-width="2" stroke-linecap="round"/>
-                <line x1="80" y1="46" x2="80" y2="52" class="accent" stroke-width="2" stroke-linecap="round"/>
-                <line x1="86" y1="48" x2="86" y2="50" class="accent" stroke-width="2" stroke-linecap="round"/>
-            </g>
-
-            <!-- WiFi on top of the tablet -->
-            <g transform="translate(52, -15)" class="glow">
-                <path d="M -10 -10 A 15 15 0 0 1 10 -10" class="wifi"/>
-                <path d="M -18 -18 A 25 25 0 0 1 18 -18" class="wifi"/>
-                <circle cx="0" cy="-2" r="2.5" class="accent-fill"/>
-            </g>
+    <g transform="translate(656, 290)">
+        <rect x="0" y="0" width="74" height="54" rx="6.5" class="accent accent-bg glow"/>
+        <rect x="5" y="5" width="64" height="44" rx="3" class="accent" stroke-width="1.5" opacity="0.45"/>
+        <line x1="28" y1="45" x2="46" y2="45" class="accent" stroke-width="1.5" opacity="0.65"/>
+        <text x="37" y="30" class="screen-label">iPad</text>
+        <g transform="translate(37, -13)" class="glow">
+            <path d="M -10 -10 A 15 15 0 0 1 10 -10" class="wifi"/>
+            <path d="M -18 -18 A 25 25 0 0 1 18 -18" class="wifi"/>
+            <circle cx="0" cy="-2" r="2.5" class="accent-fill"/>
         </g>
     </g>
 
@@ -181,24 +150,12 @@
         <text x="40" y="100" class="text">Guitar</text>
     </g>
 
-    <!-- Right Bottom: iPhone (Guitar) -->
-    <g transform="translate(656.2, 568.8)">
-        <rect x="0" y="0" width="50" height="100" rx="8" class="accent accent-bg glow"/>
-        <rect x="5" y="5" width="40" height="90" rx="4" class="accent" stroke-width="1.5" opacity="0.3"/>
-        <!-- Window-like grid in top half -->
-        <g opacity="0.6">
-            <rect x="10" y="15" width="30" height="30" rx="2" class="accent" stroke-width="1" fill="none"/>
-            <line x1="10" y1="30" x2="40" y2="30" class="accent" stroke-width="1"/>
-            <line x1="25" y1="15" x2="25" y2="45" class="accent" stroke-width="1"/>
-        </g>
-        <!-- Waveform in bottom half -->
-        <g class="glow" opacity="0.8">
-            <line x1="14" y1="62" x2="14" y2="72" class="accent" stroke-width="2" stroke-linecap="round"/>
-            <line x1="19.5" y1="58" x2="19.5" y2="76" class="accent" stroke-width="2" stroke-linecap="round"/>
-            <line x1="25" y1="54" x2="25" y2="80" class="accent" stroke-width="2" stroke-linecap="round"/>
-            <line x1="30.5" y1="58" x2="30.5" y2="76" class="accent" stroke-width="2" stroke-linecap="round"/>
-            <line x1="36" y1="62" x2="36" y2="72" class="accent" stroke-width="2" stroke-linecap="round"/>
-        </g>
+    <!-- Right Bottom: Phone (Guitar) -->
+    <g transform="translate(656, 576)">
+        <rect x="0" y="0" width="50" height="82" rx="8" class="accent accent-bg glow"/>
+        <rect x="4.5" y="5" width="41" height="72" rx="4" class="accent" stroke-width="1.5" opacity="0.45"/>
+        <line x1="18" y1="72.5" x2="32" y2="72.5" class="accent" stroke-width="1.5" opacity="0.65"/>
+        <text x="25" y="43" class="screen-label-sm">Phone</text>
         <g transform="translate(25, -12)" class="glow">
             <path d="M -8 -8 A 12 12 0 0 1 8 -8" class="wifi"/>
             <path d="M -14 -14 A 20 20 0 0 1 14 -14" class="wifi"/>
