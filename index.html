@@ -96,6 +96,7 @@
         if (!window.__BT_SKIP_GC__) {
             var gc = document.createElement("script");
             gc.setAttribute("data-goatcounter", "https://billtribble.goatcounter.com/count");
+            gc.setAttribute("data-goatcounter-settings", JSON.stringify({ path: "/Sangha-Looper" + (location.pathname === "/" ? "" : location.pathname) }));
             gc.async = true;
             gc.src = "https://gc.zgo.at/count.js";
             document.head.appendChild(gc);
