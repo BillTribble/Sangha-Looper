@@ -270,9 +270,9 @@
     padding-top: 16px;
     border-top: 1px solid var(--border-subtle);
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
     font-size: 0.88rem;
 }
 
