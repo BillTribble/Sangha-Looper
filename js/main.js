@@ -208,6 +208,7 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
     const downloadLinkEl = document.getElementById('waitlist-download-link');
     const templateLinkEl = document.getElementById('waitlist-template-link');
     const altMacEl = document.getElementById('waitlist-alt-mac');
+    const optionalAbletonEl = document.getElementById('waitlist-optional-ableton');
     const preSetupButtons = stepEmail ? stepEmail.querySelectorAll('.waitlist-setup-btn') : [];
 
     if (!form || !emailInput || !submitBtn) return;
@@ -299,6 +300,9 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
 
             if (emailPanel) {
                 emailPanel.hidden = false;
+            }
+            if (optionalAbletonEl) {
+                optionalAbletonEl.hidden = !(platform === 'macos' || platform === 'windows');
             }
             if (wasHidden && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
                 emailInput.focus({ preventScroll: true });
