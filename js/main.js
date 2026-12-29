@@ -221,19 +221,19 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
         },
         windows: {
             label: 'Windows',
-            context: 'Sangha is macOS-only for now — your vote helps decide what gets built next. Enter your email and I\'ll let you know when the Windows version is ready.',
+            context: 'Sangha is on macOS and iOS for now — your vote helps decide what gets built next. Enter your email and I\'ll let you know when the Windows version is ready.',
             submitLabel: 'Notify me',
             note: 'One email when it\'s ready, plus occasional big updates — unsubscribe anytime.'
         },
         ios: {
             label: 'iOS',
-            context: 'Sangha is macOS-only for now — your vote helps decide what gets built next. Enter your email and I\'ll let you know when the iOS version is ready.',
-            submitLabel: 'Notify me',
-            note: 'One email when it\'s ready, plus occasional big updates — unsubscribe anytime.'
+            context: 'Live now in Apple TestFlight for iPhone & iPad (free during the v0.9 beta). Enter your email and I\'ll send you the invite link straight away.',
+            submitLabel: 'Email me the link',
+            note: 'We\'ll email your TestFlight invite link straight away. Occasional updates only — unsubscribe anytime.'
         },
         android: {
             label: 'Android',
-            context: 'Sangha is macOS-only for now — your vote helps decide what gets built next. Enter your email and I\'ll let you know when the Android version is ready.',
+            context: 'Sangha is on macOS and iOS for now — your vote helps decide what gets built next. Enter your email and I\'ll let you know when the Android version is ready.',
             submitLabel: 'Notify me',
             note: 'One email when it\'s ready, plus occasional big updates — unsubscribe anytime.'
         }
@@ -365,12 +365,21 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
 
             const meta = PLATFORM_META[selectedPlatform];
             const isMac = selectedPlatform === 'macos';
+            const isIos = selectedPlatform === 'ios';
             const isWindows = selectedPlatform === 'windows';
 
+            if (isIos && !data.welcome_email_sent) {
+                throw new Error("Couldn't send the TestFlight email right now — please double-check your address and try again.");
+            }
+
             if (confirmTitleEl) {
-                confirmTitleEl.textContent = isMac
-                    ? "Here's your copy of Sangha"
-                    : `You're on the ${meta.label} list`;
+                if (isMac) {
+                    confirmTitleEl.textContent = "Here's your copy of Sangha";
+                } else if (isIos) {
+                    confirmTitleEl.textContent = 'Check your inbox for the iOS link';
+                } else {
+                    confirmTitleEl.textContent = `You're on the ${meta.label} list`;
+                }
             }
 
             if (confirmDescEl) {
@@ -388,6 +397,14 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
                     strong.textContent = rawEmail;
                     confirmDescEl.appendChild(strong);
                     confirmDescEl.appendChild(document.createTextNode(tail));
+                } else if (isIos) {
+                    confirmDescEl.textContent = '';
+                    confirmDescEl.appendChild(document.createTextNode("I've emailed your TestFlight invite link to "));
+                    const strong = document.createElement('strong');
+                    strong.className = 'waitlist-email-echo';
+                    strong.textContent = rawEmail;
+                    confirmDescEl.appendChild(strong);
+                    confirmDescEl.appendChild(document.createTextNode(". Open it on your iPhone or iPad (with Apple's free TestFlight app) to install Sangha. Check spam if it doesn't arrive within a minute."));
                 } else {
                     confirmDescEl.textContent = '';
                     confirmDescEl.appendChild(document.createTextNode(`I've noted your vote for ${meta.label} and saved `));
