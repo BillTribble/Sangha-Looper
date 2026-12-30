@@ -230,7 +230,7 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
             label: 'iOS',
             context: 'Enter your email and I\'ll send you the invite link straight away.',
             submitLabel: 'Email me the link',
-            note: 'We\'ll email your TestFlight invite link straight away. Occasional updates only — unsubscribe anytime.'
+            note: 'Occasional updates only — unsubscribe anytime.'
         },
         android: {
             label: 'Android',
