@@ -218,7 +218,7 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
             label: 'macOS',
             context: 'Enter your email for a direct download link.',
             submitLabel: 'Download',
-            note: 'Direct link to the latest build. Occasional updates only — unsubscribe anytime.'
+            note: 'Occasional updates only — unsubscribe anytime.'
         },
         windows: {
             label: 'Windows',
@@ -246,7 +246,7 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
 
     function getDefaultNote() {
         const meta = PLATFORM_META[selectedPlatform];
-        return meta ? meta.note : 'Direct link to the latest build. Occasional updates only — unsubscribe anytime.';
+        return meta ? meta.note : 'Occasional updates only — unsubscribe anytime.';
     }
 
     function getDefaultSubmitLabel() {
