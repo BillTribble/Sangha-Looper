@@ -216,7 +216,7 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
     const PLATFORM_META = {
         macos: {
             label: 'macOS',
-            context: 'Signed Apple Silicon build (Standalone & VST3), free during the v0.9 public beta. Enter your email for a direct download link.',
+            context: 'Enter your email for a direct download link.',
             submitLabel: 'Download',
             note: 'Direct link to the latest build. Occasional updates only — unsubscribe anytime.'
         },
@@ -228,7 +228,7 @@ if (window.location.hash === '#downloads' || window.location.hash === '#download
         },
         ios: {
             label: 'iOS',
-            context: 'Live now in Apple TestFlight for iPhone & iPad (free during the v0.9 beta). Enter your email and I\'ll send you the invite link straight away.',
+            context: 'Enter your email and I\'ll send you the invite link straight away.',
             submitLabel: 'Email me the link',
             note: 'We\'ll email your TestFlight invite link straight away. Occasional updates only — unsubscribe anytime.'
         },
